@@ -333,6 +333,7 @@ const noOpUIContext: ExtensionUIContext = {
 	select: async () => undefined,
 	confirm: async () => false,
 	input: async () => undefined,
+	multiSelect: async () => undefined,
 	notify: () => {},
 	onTerminalInput: () => () => {},
 	setStatus: () => {},
@@ -897,7 +898,7 @@ export class ExtensionRunner {
 		const runner = this;
 		const getModel = this.getModel;
 		const getScopedModels = this.getScopedModels;
-		return {
+		const ctx: ExtensionContext = {
 			get ui() {
 				runner.assertActive();
 				return runner.uiContext;
@@ -934,6 +935,8 @@ export class ExtensionRunner {
 				runner.assertActive();
 				return runner.runtime.getThinkingLevel();
 			},
+
+			// （占位以兼容可选签名——runner 始终提供实现）
 			isIdle: () => {
 				runner.assertActive();
 				return runner.isIdleFn();
@@ -971,6 +974,7 @@ export class ExtensionRunner {
 				return runner.getSystemPromptFn();
 			},
 		};
+		return ctx;
 	}
 
 	/**
